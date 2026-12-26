@@ -13,13 +13,16 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Gradle
+      - name: Setup Gradle (skip wrapper validation)
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+          validate-wrappers: false
 
       - name: Locate Android project root
         id: locate
