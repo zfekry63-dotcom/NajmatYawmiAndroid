@@ -1,44 +1,69 @@
 package com.najmatyawmi.app
 
+import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import androidx.core.app.NotificationCompat
 
 class ReminderReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) {
-        val title = intent.getStringExtra("title") ?: "نجمة يومي ✦"
-        val message = intent.getStringExtra("message") ?: "حان وقت مهمتك!"
-        val reqCode = intent.getIntExtra("reqCode", 1001)
-        val timeHHMM = intent.getStringExtra("timeHHMM") ?: ""
 
-        ReminderScheduler.ensureChannel(context)
+    override fun onReceive(context: Context, intent: Intent) {
+        val store = LocalStore(context)
+        val category = intent.getStringExtra("category") ?: "general"
+        val title = intent.getStringExtra("title") ?: "تذكير نجمة يومي"
+        val message = intent.getStringExtra("message") ?: "حان وقت مهمتك اليومية"
+        val id = intent.getIntExtra("id", 1001)
+
+        if (store.isReminderPausedToday(category)) {
+            return
+        }
+
+        val channelId = "najmat_yawmi_reminders"
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                channelId,
+                "تذكيرات نجمة يومي",
+                NotificationManager.IMPORTANCE_HIGH
+            )
+            manager.createNotificationChannel(channel)
+        }
 
         val openIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
-        val pi = PendingIntent.getActivity(
-            context, reqCode, openIntent,
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            id,
+            openIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val notif = NotificationCompat.Builder(context, ReminderScheduler.CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.btn_star_big_on)
-            .setContentTitle("✦ $title")
+        val notification = NotificationCompat.Builder(context, channelId)
+            .setSmallIcon(android.R.drawable.ic_popup_reminder)
+            .setContentTitle(title)
             .setContentText(message)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
-            .setContentIntent(pi)
+            .setContentIntent(pendingIntent)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
             .build()
 
-        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        nm.notify(reqCode, notif)
+        manager.notify(id, notification)
 
-        // Reschedule for the next day so it stays reliable
-        if (timeHHMM.isNotBlank()) {
-            ReminderScheduler.scheduleOne(context, reqCode, title, message, timeHHMM)
+        try {
+            val tts = EgyptianTtsManager(context, store)
+            tts.speak(message)
+        } catch (_: Exception) {
+        }
+
+        try {
+            ReminderScheduler.scheduleAll(context)
+        } catch (_: Exception) {
         }
     }
 }
