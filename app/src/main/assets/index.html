@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-gender="boy" data-age-band="mid">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>nojoom</title>
+  <style>
+    :root {
+      --primary: #134f5c;
+      --primary-light: #1e7285;
+      --accent: #d4a017;
+      --bg: #f4f8f9;
+      --card: #ffffff;
+      --text: #163036;
+      --muted: #5a747a;
+      --border: #d8e5e8;
+      --success: #1b7f5a;
+      --danger: #b42318;
+      --radius: 18px;
+      --shadow: 0 8px 24px rgba(19, 79, 92, 0.08);
+    }
+
+    html[data-gender="boy"] {
+      --primary: #134f5c;
+      --primary-light: #1f7a8c;
+      --accent: #d4a017;
+      --bg: #eef5f7;
+    }
+
+    html[data-gender="girl"] {
+      --primary: #6b3b5c;
+      --primary-light: #945580;
+      --accent: #d4a017;
+      --bg: #f9f2f6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff;
+      padding: 20px 16px 24px;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      border: 2px solid var(--accent);
+    }
+
+    .greeting-title { font-size: 1.25rem; font-weight: 800; }
+    .greeting-sub { font-size: 0.9rem; opacity: 0.92; margin-top: 2px; }
+
+    .btn-icon {
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #fff;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    main {
+      max-width: 720px;
+      margin: -12px auto 0;
+      padding: 0 14px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #1b2226; }
+    .btn-soft { background: #edf3f4; color: var(--primary); }
+    .btn-danger { background: #fdecec; color: var(--danger); }
+    .btn-sm { padding: 7px 11px; font-size: 0.82rem; border-radius: 10px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    .choice-card {
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      background: #fff;
+      transition: all 0.2s;
+    }
+    .choice-card.selected {
+      border-color: var(--primary);
+      background: rgba(19, 79, 92, 0.06);
+      box-shadow: 0 0 0 3px rgba(212, 160, 23, 0.25);
+    }
+    .choice-emoji { font-size: 2rem; display: block; margin-bottom: 6px; }
+
+    label { display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 5px; color: var(--primary); }
+    input[type="text"], input[type="number"], input[type="time"], textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      background: #fafcfd;
+      color: var(--text);
+      outline: none;
+    }
+    textarea { min-height: 78px; resize: vertical; }
+    input:focus, textarea:focus, select:focus { border-color: var(--primary); }
+
+    .field { margin-bottom: 12px; }
+
+    .days-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .day-pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .day-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .reminder-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fcfefe;
+      display: grid;
+      gap: 8px;
+    }
+    .reminder-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .reminder-time {
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: rgba(212, 160, 23, 0.2);
+      color: #5c4300;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .reminder-desc { font-size: 0.88rem; color: var(--muted); line-height: 1.5; }
+    .reminder-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .phrase-box {
+      background: linear-gradient(135deg, rgba(19,79,92,0.06), rgba(212,160,23,0.12));
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+      font-weight: 700;
+      line-height: 1.6;
+      border-right: 4px solid var(--accent);
+    }
+
+    .badge-media {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e6f4f1;
+      color: #0e5a47;
+      font-weight: 700;
+      margin-left: 4px;
+    }
+
+    /* Onboarding Overlay */
+    #onboardingOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(160deg, #134f5c, #0f2c59);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .onboarding-card {
+      background: #fff;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 24px;
+      padding: 22px 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+    }
+    .onboarding-card h2 {
+      color: #134f5c;
+      text-align: center;
+      font-size: 1.35rem;
+      margin-bottom: 6px;
+    }
+    .onboarding-card p.sub {
+      text-align: center;
+      color: #5a747a;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 25, 30, 0.72);
+      z-index: 10000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 520px;
+      border-radius: 22px;
+      padding: 18px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    }
+    .modal-box video {
+      width: 100%;
+      border-radius: 14px;
+      background: #000;
+      margin: 10px 0;
+      max-height: 300px;
+    }
+    .rec-status {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--danger);
+      margin-top: 6px;
+      min-height: 20px;
+    }
+  
+    /* Fireworks Canvas */
+    #fireworksCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 12000;
+    }
+
+    /* Icon Picker */
+    .icon-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .icon-option {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 4px;
+      text-align: center;
+      font-size: 1.4rem;
+      cursor: pointer;
+      background: #fff;
+      transition: all 0.15s;
+    }
+    .icon-option.selected {
+      border-color: var(--primary);
+      background: rgba(19, 79, 92, 0.08);
+      box-shadow: 0 0 0 2px rgba(212, 160, 23, 0.35);
+    }
+    .rem-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #f0f6f7;
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .rem-icon-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .mascot-hero {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 8px;
+      display: block;
+    }
+
+  </style>
+</head>
+<body>
+  <canvas id="fireworksCanvas"></canvas>
+
+
+  <!-- شاشة البداية (تظهر أول ما يفتح التطبيق) -->
+  <div id="onboardingOverlay">
+    <div class="onboarding-card">
+      <div class="mascot-hero"><svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="starGrad" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#FFF275"/>
+      <stop offset="60%" stop-color="#FFD23F"/>
+      <stop offset="100%" stop-color="#F4A200"/>
+    </radialGradient>
+  </defs>
+  <!-- Outer playful star shape -->
+  <path d="M60 8 L74.5 39.2 L108.8 43.1 L83.5 66.2 L90.2 100 L60 83 L29.8 100 L36.5 66.2 L11.2 43.1 L45.5 39.2 Z"
+        fill="url(#starGrad)" stroke="#E08E00" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Cute Rosy Cheeks -->
+  <ellipse cx="42" cy="63" rx="6.5" ry="4" fill="#FF8FA3" opacity="0.75"/>
+  <ellipse cx="78" cy="63" rx="6.5" ry="4" fill="#FF8FA3" opacity="0.75"/>
+  <!-- Big Sparkling Eyes -->
+  <circle cx="48" cy="52" r="6" fill="#2B2D42"/>
+  <circle cx="72" cy="52" r="6" fill="#2B2D42"/>
+  <circle cx="46" cy="49.5" r="2.2" fill="#FFFFFF"/>
+  <circle cx="70" cy="49.5" r="2.2" fill="#FFFFFF"/>
+  <circle cx="50" cy="53.5" r="1" fill="#FFFFFF"/>
+  <circle cx="74" cy="53.5" r="1" fill="#FFFFFF"/>
+  <!-- Happy Smile -->
+  <path d="M51 64 Q60 73 69 64" fill="none" stroke="#2B2D42" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Tiny sparkle -->
+  <path d="M96 20 L98.5 25.5 L104 28 L98.5 30.5 L96 36 L93.5 30.5 L88 28 L93.5 25.5 Z" fill="#FFFFFF" opacity="0.9"/>
+</svg></div>
+      <h2>أهلاً بك في nojoom</h2>
+      <p class="sub">اختار نوع الطفل وعمره عشان نضبط الشكل وطريقة الكلام والأصوات</p>
+
+      <div class="field">
+        <label>النوع</label>
+        <div class="grid-2">
+          <div class="choice-card selected" data-gender="boy" onclick="selectGender('boy')">
+            <span class="choice-emoji">👦</span>
+            <strong>ولد</strong>
+          </div>
+          <div class="choice-card" data-gender="girl" onclick="selectGender('girl')">
+            <span class="choice-emoji">👧</span>
+            <strong>بنت</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="onbName">اسم الطفل (اختياري)</label>
+        <input type="text" id="onbName" placeholder="مثال: آدم أو ليلى" />
+      </div>
+
+      <div class="field">
+        <label for="onbAge">عمر الطفل (بالسنوات)</label>
+        <input type="number" id="onbAge" min="2" max="16" value="7" />
+      </div>
+
+      <button class="btn btn-primary" style="width:100%; margin-top:6px;" onclick="saveOnboarding()">
+        ابدأ الرحلة 🚀
+      </button>
+    </div>
+  </div>
+
+  <!-- الهيدر -->
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <div class="avatar-badge" id="avatarBadge" style="padding:4px; background:#fff;"><svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="starGrad" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#FFF275"/>
+      <stop offset="60%" stop-color="#FFD23F"/>
+      <stop offset="100%" stop-color="#F4A200"/>
+    </radialGradient>
+  </defs>
+  <!-- Outer playful star shape -->
+  <path d="M60 8 L74.5 39.2 L108.8 43.1 L83.5 66.2 L90.2 100 L60 83 L29.8 100 L36.5 66.2 L11.2 43.1 L45.5 39.2 Z"
+        fill="url(#starGrad)" stroke="#E08E00" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Cute Rosy Cheeks -->
+  <ellipse cx="42" cy="63" rx="6.5" ry="4" fill="#FF8FA3" opacity="0.75"/>
+  <ellipse cx="78" cy="63" rx="6.5" ry="4" fill="#FF8FA3" opacity="0.75"/>
+  <!-- Big Sparkling Eyes -->
+  <circle cx="48" cy="52" r="6" fill="#2B2D42"/>
+  <circle cx="72" cy="52" r="6" fill="#2B2D42"/>
+  <circle cx="46" cy="49.5" r="2.2" fill="#FFFFFF"/>
+  <circle cx="70" cy="49.5" r="2.2" fill="#FFFFFF"/>
+  <circle cx="50" cy="53.5" r="1" fill="#FFFFFF"/>
+  <circle cx="74" cy="53.5" r="1" fill="#FFFFFF"/>
+  <!-- Happy Smile -->
+  <path d="M51 64 Q60 73 69 64" fill="none" stroke="#2B2D42" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Tiny sparkle -->
+  <path d="M96 20 L98.5 25.5 L104 28 L98.5 30.5 L96 36 L93.5 30.5 L88 28 L93.5 25.5 Z" fill="#FFFFFF" opacity="0.9"/>
+</svg></div>
+        <div>
+          <div class="greeting-title" id="greetingTitle">أهلاً يا بطل!</div>
+          <div class="greeting-sub" id="greetingSub">جاهز ننجز مهام النهارده؟</div>
+        </div>
+      </div>
+      <button class="btn-icon" onclick="openOnboarding()">تغيير البيانات ⚙️</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- بطاقة التشجيع والصوت المخصص -->
+    <section class="card">
+      <div class="card-title">
+        <span>🎙️ الصوت والتشجيع</span>
+        <select id="voiceStyleSelect" style="width:auto; padding:6px 10px; font-size:0.84rem;" onchange="saveVoiceStyle()">
+          <option value="hype">طريقة حماسية 🎉</option>
+          <option value="calm">طريقة هادئة 🌿</option>
+          <option value="story">طريقة حكواتي 📖</option>
+        </select>
+      </div>
+
+      <div class="phrase-box" id="dailyPhraseBox">بطل! خطوة ممتازة اليوم، كمل بنفس الحماس.</div>
+
+      
+      <div style="margin-bottom:12px;">
+        <label style="margin-bottom:6px;">مؤثرات تشجيعية فورية 🎉</label>
+        <div class="grid-3">
+          <button type="button" class="btn btn-soft btn-sm" onclick="playClapSound()">👏 سقْفة</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="playSuccessChime()">🎵 نغمة نجاح</button>
+          <button type="button" class="btn btn-accent btn-sm" onclick="launchFireworksShow()">🎆 ألعاب نارية</button>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:10px;">
+        <button class="btn btn-primary" onclick="speakRandomPhrase('encouragement')">🔊 جملة تشجيع</button>
+        <button class="btn btn-accent" onclick="speakRandomPhrase('reminder')">⏰ جملة تذكير</button>
+      </div>
+
+      <div class="field" style="margin-bottom:8px;">
+        <label for="customPhraseInput">اكتب جملة مخصصة وسجّلها بصوتك للطفل</label>
+        <input type="text" id="customPhraseInput" placeholder="مثال: شاطر يا حبيبي، يلا نعمل التمرين سوا!" />
+      </div>
+      <div class="grid-3">
+        <button class="btn btn-soft btn-sm" onclick="startVoiceRecording('global')">🔴 بدء التسجيل</button>
+        <button class="btn btn-danger btn-sm" onclick="stopVoiceRecording()">⏹️ إيقاف وحفظ</button>
+        <button class="btn btn-primary btn-sm" onclick="playSavedGlobalVoice()">▶️ تشغيل صوتي</button>
+      </div>
+      <div class="rec-status" id="globalRecStatus"></div>
+    </section>
+
+    <!-- إضافة تذكير مخصص + فيديو للتمارين -->
+    <section class="card">
+      <div class="card-title">
+        <span>➕ إضافة تذكير مخصص أو تمرين بفيديو</span>
+      </div>
+
+      <div class="field">
+        <label for="remTitle">عنوان التذكير</label>
+        <input type="text" id="remTitle" placeholder="مثال: تمارين التنفس أو ترتيب الألعاب" />
+      </div>
+
+      <div class="field">
+        <label for="remDesc">الشرح / الخطوات</label>
+        <textarea id="remDesc" placeholder="اكتب شرحًا واضحًا أو عدد المرات والخطوات..."></textarea>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="remTime">الوقت</label>
+          <input type="time" id="remTime" value="17:00" />
+        </div>
+        <div class="field">
+          <label for="remVoiceStyle">أسلوب الصوت</label>
+          <select id="remVoiceStyle">
+            <option value="hype">حماسي</option>
+            <option value="calm">هادئ</option>
+            <option value="story">حكواتي</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>أيام التكرار</label>
+        <div class="days-row" id="daysRow">
+          <button type="button" class="day-pill active" data-day="6">السبت</button>
+          <button type="button" class="day-pill active" data-day="0">الأحد</button>
+          <button type="button" class="day-pill active" data-day="1">الإثنين</button>
+          <button type="button" class="day-pill active" data-day="2">الثلاثاء</button>
+          <button type="button" class="day-pill active" data-day="3">الأربعاء</button>
+          <button type="button" class="day-pill active" data-day="4">الخميس</button>
+          <button type="button" class="day-pill active" data-day="5">الجمعة</button>
+        </div>
+      </div>
+
+      
+      <div class="field">
+        <label>أيقونة المهمة أو التمرين (اختر رمزًا أو ارفع صورة)</label>
+        <div class="icon-picker-grid" id="iconPickerGrid">
+          <div class="icon-option selected" data-icon="📚" onclick="selectTaskIcon('📚')">📚</div>
+          <div class="icon-option" data-icon="🏋️" onclick="selectTaskIcon('🏋️')">🏋️</div>
+          <div class="icon-option" data-icon="✏️" onclick="selectTaskIcon('✏️')">✏️</div>
+          <div class="icon-option" data-icon="⚽" onclick="selectTaskIcon('⚽')">⚽</div>
+          <div class="icon-option" data-icon="🍎" onclick="selectTaskIcon('🍎')">🍎</div>
+          <div class="icon-option" data-icon="🛌" onclick="selectTaskIcon('🛌')">🛌</div>
+          <div class="icon-option" data-icon="🧠" onclick="selectTaskIcon('🧠')">🧠</div>
+          <div class="icon-option" data-icon="⭐" onclick="selectTaskIcon('⭐')">⭐</div>
+        </div>
+        <input type="file" id="remIconImage" accept="image/*" />
+      </div>
+
+      <div class="field">
+        <label for="remVideoFile">إرفاق فيديو من الموبايل (اختياري - ممتاز للتمارين)</label>
+        <input type="file" id="remVideoFile" accept="video/*" />
+      </div>
+
+      <div class="field">
+        <label>تسجيل صوت مخصص لهذا التذكير (اختياري)</label>
+        <div class="grid-2">
+          <button type="button" class="btn btn-soft btn-sm" onclick="startVoiceRecording('reminder')">🔴 تسجيل للتذكير</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="stopVoiceRecording()">⏹️ إيقاف</button>
+        </div>
+        <div class="rec-status" id="remRecStatus"></div>
+      </div>
+
+      <button class="btn btn-primary" style="width:100%;" onclick="addCustomReminder()">
+        حفظ التذكير المخصص 💾
+      </button>
+    </section>
+
+    <!-- قائمة التذكيرات -->
+    <section class="card">
+      <div class="card-title">
+        <span>📋 تذكيراتي وتماريني</span>
+        <span id="remCountBadge" style="font-size:0.82rem; color:var(--muted);">0 تذكير</span>
+      </div>
+      <div id="remindersList"></div>
+    </section>
+  </main>
+
+  <!-- Modal عرض التذكير والفيديو داخليًا -->
+  <div class="modal-backdrop" id="reminderModal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+        <h3 id="rmTitle" style="color:var(--primary);"></h3>
+        <button class="btn btn-soft btn-sm" onclick="closeReminderModal()">إغلاق ✖</button>
+      </div>
+      <p id="rmDesc" style="color:var(--text); line-height:1.6; margin-bottom:10px;"></p>
+      <video id="rmVideo" controls playsinline style="display:none;"></video>
+      <div class="grid-2" style="margin-top:10px;">
+        <button class="btn btn-primary" id="rmPlayVoiceBtn">🔊 تشغيل الصوت</button>
+        <button class="btn btn-accent" onclick="completeReminderWithParty()">تم وأنجزت! 🎆</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PROFILE_KEY = "najmat_profile_v1";
+    const DB_NAME = "najmat_yawmi_media_v1";
+    const STORE_REMINDERS = "custom_reminders";
+    const STORE_AUDIO = "custom_audio";
+
+    const VOICE_PRESETS = {
+      hype:  { label: "حماسي",  rate: 1.12, pitch: 1.2 },
+      calm:  { label: "هادئ",   rate: 0.92, pitch: 1.0 },
+      story: { label: "حكواتي", rate: 1.00, pitch: 1.12 }
+    };
+
+    const PHRASES = {
+      encouragement: {
+        boy: {
+          early: ["شاطر يا بطل! خطوة صغيرة جميلة 🎉", "ممتاز يا بطل، أنت قوي وذكي! ⭐"],
+          mid:   ["بطل! خطوة ممتازة اليوم، كمل بنفس الحماس.", "شغلك مرتب جدًا، أنا فخور بإصرارك!"],
+          tween: ["أداء رائع ومنظم، استمر على نفس المستوى.", "مجهود ممتاز اليوم، كل خطوة بتفرق."]
+        },
+        girl: {
+          early: ["شاطرة يا أميرة! خطوة جميلة جدًا 🎉", "ممتازة يا بطلة، أنت ذكية وقوية! ⭐"],
+          mid:   ["بطلة! خطوة ممتازة اليوم، كملي بنفس الحماس.", "شغلك مرتب جدًا، أنا فخورة بإصرارك!"],
+          tween: ["أداء رائع ومنظم، استمري على نفس المستوى.", "مجهود ممتاز اليوم، كل خطوة بتفرق."]
+        }
+      },
+      reminder: {
+        boy: {
+          early: ["يلا يا بطل، وقت مهمتنا الحلوة دلوقتي! ⏰", "تذكير لطيف: خلينا نبدأ سوا يا بطل."],
+          mid:   ["تذكير لطيف: وقت المهمة الجاية، خلينا نخلصها بسرعة.", "لسه في خطوة صغيرة مستنياك عشان تقفل يومك بنجاح."],
+          tween: ["تذكير بموعد المهمة الحالية، ابدأ بهدوء وتركيز.", "حان وقت تنفيذ التمرين أو المهمة المجدولة."]
+        },
+        girl: {
+          early: ["يلا يا بطلة، وقت مهمتنا الحلوة دلوقتي! ⏰", "تذكير لطيف: خلينا نبدأ سوا يا أميرة."],
+          mid:   ["تذكير لطيف: وقت المهمة الجاية، خلينا نخلصها بسرعة.", "لسه في خطوة صغيرة مستنياكي عشان تقفلي يومك بنجاح."],
+          tween: ["تذكير بموعد المهمة الحالية، ابدئي بهدوء وتركيز.", "حان وقت تنفيذ التمرين أو المهمة المجدولة."]
+        }
+      }
+    };
+
+    const DAY_NAMES = { 0: "أحد", 1: "إثنين", 2: "ثلاثاء", 3: "أربعاء", 4: "خميس", 5: "جمعة", 6: "سبت" };
+
+    let currentProfile = { gender: "boy", age: 7, name: "", ageBand: "mid", voiceStyle: "hype" };
+    let selectedGender = "boy";
+    let mediaRecorder = null;
+    let recChunks = [];
+    let recTarget = "global";
+    let pendingReminderAudioBlob = null;
+    let lastTriggeredKey = "";
+    let currentModalItem = null;
+
+    function getAgeBand(age) {
+      if (age <= 6) return "early";
+      if (age <= 10) return "mid";
+      return "tween";
+    }
+
+    function openMediaDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_REMINDERS)) {
+            db.createObjectStore(STORE_REMINDERS, { keyPath: "id" });
+          }
+          if (!db.objectStoreNames.contains(STORE_AUDIO)) {
+            db.createObjectStore(STORE_AUDIO, { keyPath: "id" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function selectGender(gender) {
+      selectedGender = gender;
+      document.querySelectorAll(".choice-card").forEach(el => {
+        el.classList.toggle("selected", el.dataset.gender === gender);
+      });
+    }
+
+    function openOnboarding() {
+      selectGender(currentProfile.gender || "boy");
+      document.getElementById("onbName").value = currentProfile.name || "";
+      document.getElementById("onbAge").value = currentProfile.age || 7;
+      document.getElementById("onboardingOverlay").style.display = "flex";
+    }
+
+    function saveOnboarding() {
+      const name = document.getElementById("onbName").value.trim();
+      const age = Math.max(2, Math.min(16, Number(document.getElementById("onbAge").value) || 7));
+      currentProfile = {
+        ...currentProfile,
+        gender: selectedGender,
+        age,
+        name,
+        ageBand: getAgeBand(age)
+      };
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(currentProfile));
+      applyProfileUI();
+      document.getElementById("onboardingOverlay").style.display = "none";
+      speakRandomPhrase("encouragement");
+    }
+
+    function applyProfileUI() {
+      document.documentElement.dataset.gender = currentProfile.gender;
+      document.documentElement.dataset.ageBand = currentProfile.ageBand;
+      // Keep cute star mascot visible in header
+      const word = currentProfile.gender === "girl" ? "بطلة" : "بطل";
+      const displayName = currentProfile.name ? currentProfile.name : word;
+      document.getElementById("greetingTitle").textContent = `أهلاً يا ${displayName}!`;
+      document.getElementById("greetingSub").textContent =
+        currentProfile.ageBand === "early" ? "يومك مليان لعب وإنجازات حلوة" :
+        currentProfile.ageBand === "mid"   ? "جاهز ننجز مهام وتمارين النهارده؟" :
+                                             "خطتك اليومية جاهزة، ركّز وابدأ";
+      document.getElementById("voiceStyleSelect").value = currentProfile.voiceStyle || "hype";
+      const list = PHRASES.encouragement[currentProfile.gender][currentProfile.ageBand];
+      document.getElementById("dailyPhraseBox").textContent = list[0];
+    }
+
+    function saveVoiceStyle() {
+      currentProfile.voiceStyle = document.getElementById("voiceStyleSelect").value;
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(currentProfile));
+    }
+
+    function speakText(text, styleKey = "hype", audioBlob = null) {
+      if (audioBlob) {
+        const url = URL.createObjectURL(audioBlob);
+        const audio = new Audio(url);
+        audio.onended = () => URL.revokeObjectURL(url);
+        audio.play().catch(() => {});
+        return;
+      }
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      const preset = VOICE_PRESETS[styleKey] || VOICE_PRESETS.hype;
+      const voices = window.speechSynthesis.getVoices();
+      const arVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("ar"));
+      if (arVoice) utter.voice = arVoice;
+      utter.lang = "ar-EG";
+      utter.rate = preset.rate;
+      utter.pitch = preset.pitch;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakRandomPhrase(category) {
+      const list = PHRASES[category][currentProfile.gender][currentProfile.ageBand];
+      const text = list[Math.floor(Math.random() * list.length)];
+      document.getElementById("dailyPhraseBox").textContent = text;
+      speakText(text, currentProfile.voiceStyle);
+    }
+
+    async function startVoiceRecording(target) {
+      recTarget = target;
+      const statusEl = document.getElementById(target === "global" ? "globalRecStatus" : "remRecStatus");
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recChunks.push(e.data); };
+        mediaRecorder.onstop = async () => {
+          const blob = new Blob(recChunks, { type: "audio/webm" });
+          stream.getTracks().forEach(t => t.stop());
+          if (target === "global") {
+            const db = await openMediaDB();
+            const phrase = document.getElementById("customPhraseInput").value.trim() || "رسالة تشجيع خاصة";
+            const tx = db.transaction(STORE_AUDIO, "readwrite");
+            tx.objectStore(STORE_AUDIO).put({ id: "global_voice", blob, phrase });
+            statusEl.textContent = "✅ تم حفظ تسجيلك الصوتي بنجاح!";
+            statusEl.style.color = "var(--success)";
+          } else {
+            pendingReminderAudioBlob = blob;
+            statusEl.textContent = "✅ تم إرفاق تسجيل صوتي للتذكير!";
+            statusEl.style.color = "var(--success)";
+          }
+        };
+        mediaRecorder.start();
+        statusEl.textContent = "🔴 جاري التسجيل... اضغط إيقاف عند الانتهاء";
+        statusEl.style.color = "var(--danger)";
+      } catch (err) {
+        statusEl.textContent = "⚠️ تعذر فتح الميكروفون. تأكد من إعطاء الإذن للتطبيق.";
+        statusEl.style.color = "var(--danger)";
+      }
+    }
+
+    function stopVoiceRecording() {
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+      }
+    }
+
+    async function playSavedGlobalVoice() {
+      const db = await openMediaDB();
+      const tx = db.transaction(STORE_AUDIO, "readonly");
+      const req = tx.objectStore(STORE_AUDIO).get("global_voice");
+      req.onsuccess = () => {
+        if (req.result && req.result.blob) {
+          document.getElementById("dailyPhraseBox").textContent = req.result.phrase;
+          speakText(req.result.phrase, currentProfile.voiceStyle, req.result.blob);
+        } else {
+          const text = document.getElementById("customPhraseInput").value.trim();
+          if (text) speakText(text, currentProfile.voiceStyle);
+          else speakRandomPhrase("encouragement");
+        }
+      };
+    }
+
+    // Days pills toggle
+    document.querySelectorAll(".day-pill").forEach(btn => {
+      btn.addEventListener("click", () => btn.classList.toggle("active"));
+    });
+
+    async function addCustomReminder() {
+      const title = document.getElementById("remTitle").value.trim();
+      const description = document.getElementById("remDesc").value.trim();
+      const time = document.getElementById("remTime").value || "17:00";
+      const voiceStyle = document.getElementById("remVoiceStyle").value;
+      const days = Array.from(document.querySelectorAll(".day-pill.active")).map(b => Number(b.dataset.day));
+      const videoFile = document.getElementById("remVideoFile").files[0] || null;
+      const iconImageFile = document.getElementById("remIconImage").files[0] || null;
+
+      if (!title) {
+        alert("من فضلك اكتب عنوان التذكير أولاً.");
+        return;
+      }
+
+      const item = {
+        id: "rem_" + Date.now(),
+        title,
+        description,
+        time,
+        days: days.length ? days : [0,1,2,3,4,5,6],
+        voiceStyle,
+        icon: selectedTaskIcon,
+        iconImageBlob: iconImageFile,
+        videoBlob: videoFile,
+        audioBlob: pendingReminderAudioBlob,
+        createdAt: Date.now()
+      };
+
+      const db = await openMediaDB();
+      const tx = db.transaction(STORE_REMINDERS, "readwrite");
+      tx.objectStore(STORE_REMINDERS).put(item);
+      tx.oncomplete = () => {
+        document.getElementById("remTitle").value = "";
+        document.getElementById("remDesc").value = "";
+        document.getElementById("remVideoFile").value = "";
+        document.getElementById("remIconImage").value = "";
+        document.getElementById("remRecStatus").textContent = "";
+        pendingReminderAudioBlob = null;
+        renderReminders();
+      };
+    }
+
+    async function deleteReminder(id) {
+      const db = await openMediaDB();
+      const tx = db.transaction(STORE_REMINDERS, "readwrite");
+      tx.objectStore(STORE_REMINDERS).delete(id);
+      tx.oncomplete = () => renderReminders();
+    }
+
+    async function getAllReminders() {
+      const db = await openMediaDB();
+      return new Promise((resolve) => {
+        const tx = db.transaction(STORE_REMINDERS, "readonly");
+        const req = tx.objectStore(STORE_REMINDERS).getAll();
+        req.onsuccess = () => resolve((req.result || []).sort((a,b) => b.createdAt - a.createdAt));
+        req.onerror = () => resolve([]);
+      });
+    }
+
+    async function renderReminders() {
+      const list = await getAllReminders();
+      document.getElementById("remCountBadge").textContent = `${list.length} تذكير`;
+      const container = document.getElementById("remindersList");
+      if (!list.length) {
+        container.innerHTML = `<p style="color:var(--muted); font-size:0.9rem;">لا توجد تذكيرات مضافة بعد. أضف أول تذكير أو تمرين بالفيديو من الأعلى!</p>`;
+        return;
+      }
+      container.innerHTML = "";
+      list.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "reminder-item";
+        const badges = `${item.videoBlob ? '<span class="badge-media">🎬 فيديو</span>' : ''}${item.audioBlob ? '<span class="badge-media">🎙️ صوت مخصص</span>' : ''}`;
+        const daysText = item.days.length === 7 ? "يوميًا" : item.days.map(d => DAY_NAMES[d]).join("، ");
+        const iconMarkup = item.iconImageBlob
+          ? `<img src="${URL.createObjectURL(item.iconImageBlob)}" alt="icon" />`
+          : (item.icon || "⭐");
+        card.innerHTML = `
+          <div class="reminder-head">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="rem-icon-box">${iconMarkup}</div>
+              <div>
+                <strong>${escapeHtml(item.title)}</strong> ${badges}
+                <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">${daysText}</div>
+              </div>
+            </div>
+            <span class="reminder-time">⏰ ${item.time}</span>
+          </div>
+          ${item.description ? `<div class="reminder-desc">${escapeHtml(item.description)}</div>` : ""}
+          <div class="reminder-actions">
+            <button class="btn btn-primary btn-sm" onclick='openReminderById("${item.id}")'>▶️ فتح / تشغيل</button>
+            <button class="btn btn-danger btn-sm" onclick='deleteReminder("${item.id}")'>حذف</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[s]));
+    }
+
+    async function openReminderById(id) {
+      const list = await getAllReminders();
+      const item = list.find(x => x.id === id);
+      if (item) openReminderModal(item);
+    }
+
+    function openReminderModal(item) {
+      currentModalItem = item;
+      document.getElementById("rmTitle").textContent = item.title;
+      document.getElementById("rmDesc").textContent = item.description || "";
+      const videoEl = document.getElementById("rmVideo");
+      if (videoEl.dataset.objUrl) {
+        URL.revokeObjectURL(videoEl.dataset.objUrl);
+        delete videoEl.dataset.objUrl;
+      }
+      if (item.videoBlob) {
+        const url = URL.createObjectURL(item.videoBlob);
+        videoEl.dataset.objUrl = url;
+        videoEl.src = url;
+        videoEl.style.display = "block";
+      } else {
+        videoEl.style.display = "none";
+        videoEl.removeAttribute("src");
+      }
+      document.getElementById("rmPlayVoiceBtn").onclick = () => {
+        speakText(`${item.title}. ${item.description || ""}`, item.voiceStyle, item.audioBlob);
+      };
+      document.getElementById("reminderModal").style.display = "flex";
+      speakText(`${item.title}. ${item.description || ""}`, item.voiceStyle, item.audioBlob);
+    }
+
+    function closeReminderModal() {
+      const videoEl = document.getElementById("rmVideo");
+      videoEl.pause();
+      if (videoEl.dataset.objUrl) {
+        URL.revokeObjectURL(videoEl.dataset.objUrl);
+        delete videoEl.dataset.objUrl;
+      }
+      document.getElementById("reminderModal").style.display = "none";
+    }
+
+    // فحص التذكيرات كل 30 ثانية
+    setInterval(async () => {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const curTime = `${hh}:${mm}`;
+      const curDay = now.getDay();
+      const key = `${now.toDateString()}_${curTime}`;
+      if (key === lastTriggeredKey) return;
+
+      const list = await getAllReminders();
+      const due = list.find(r => r.time === curTime && r.days.includes(curDay));
+      if (due) {
+        lastTriggeredKey = key;
+        openReminderModal(due);
+      }
+    }, 30000);
+
+    // تشغيل أولي
+    (function init() {
+      const saved = localStorage.getItem(PROFILE_KEY);
+      if (saved) {
+        try {
+          currentProfile = JSON.parse(saved);
+          applyProfileUI();
+          document.getElementById("onboardingOverlay").style.display = "none";
+        } catch (e) {
+          document.getElementById("onboardingOverlay").style.display = "flex";
+        }
+      } else {
+        document.getElementById("onboardingOverlay").style.display = "flex";
+      }
+      renderReminders();
+    })();
+  
+    // ---- Icon selection ----
+    let selectedTaskIcon = "📚";
+    function selectTaskIcon(icon) {
+      selectedTaskIcon = icon;
+      document.querySelectorAll(".icon-option").forEach(el => {
+        el.classList.toggle("selected", el.dataset.icon === icon);
+      });
+    }
+
+    // ---- Web Audio API Sound Effects (100% Offline) ----
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playClapSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      for (let i = 0; i < 6; i++) {
+        const start = now + i * 0.12;
+        const bufferSize = ctx.sampleRate * 0.08;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let j = 0; j < bufferSize; j++) {
+          data[j] = (Math.random() * 2 - 1) * Math.exp(-j / (ctx.sampleRate * 0.018));
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = 1100 + Math.random() * 400;
+        filter.Q.value = 0.8;
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.45, start);
+        gain.gain.exponentialRampToValueAtTime(0.01, start + 0.08);
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start(start);
+      }
+    }
+
+    function playSuccessChime() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now + idx * 0.1);
+        gain.gain.setValueAtTime(0.001, now + idx * 0.1);
+        gain.gain.linearRampToValueAtTime(0.28, now + idx * 0.1 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.1);
+        osc.stop(now + idx * 0.1 + 0.38);
+      });
+    }
+
+    function playFireworkPop(delay = 0) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const start = ctx.currentTime + delay;
+      const bufferSize = ctx.sampleRate * 0.25;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let j = 0; j < bufferSize; j++) {
+        data[j] = (Math.random() * 2 - 1) * Math.exp(-j / (ctx.sampleRate * 0.06));
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = 900;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.4, start);
+      gain.gain.exponentialRampToValueAtTime(0.01, start + 0.25);
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start(start);
+    }
+
+    // ---- Fireworks Canvas Animation ----
+    let fwParticles = [];
+    let fwRunning = false;
+    function launchFireworksShow() {
+      playFireworkPop(0);
+      playFireworkPop(0.35);
+      playFireworkPop(0.7);
+      playSuccessChime();
+      const canvas = document.getElementById("fireworksCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#FFD23F", "#FF595E", "#1982C4", "#8AC926", "#FFCA3A", "#FFFFFF"];
+
+      function burst(x, y) {
+        for (let i = 0; i < 42; i++) {
+          const angle = (Math.PI * 2 * i) / 42 + Math.random() * 0.2;
+          const speed = 2.5 + Math.random() * 5;
+          fwParticles.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            r: 2.5 + Math.random() * 3
+          });
+        }
+      }
+
+      burst(canvas.width * 0.3, canvas.height * 0.3);
+      setTimeout(() => burst(canvas.width * 0.7, canvas.height * 0.28), 320);
+      setTimeout(() => burst(canvas.width * 0.5, canvas.height * 0.22), 640);
+
+      if (!fwRunning) {
+        fwRunning = true;
+        function animate() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          fwParticles.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.08;
+            p.alpha -= 0.016;
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          fwParticles = fwParticles.filter(p => p.alpha > 0.02);
+          if (fwParticles.length > 0) {
+            requestAnimationFrame(animate);
+          } else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            fwRunning = false;
+          }
+        }
+        requestAnimationFrame(animate);
+      }
+    }
+
+    function completeReminderWithParty() {
+      closeReminderModal();
+      playClapSound();
+      launchFireworksShow();
+      speakRandomPhrase("encouragement");
+    }
+
+  </script>
+</body>
+</html>
