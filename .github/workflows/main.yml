@@ -1,4 +1,4 @@
-name: Build nojoom APK
+name: Build Najmat Yawmi APK
 
 on:
   push:
@@ -39,18 +39,26 @@ jobs:
             exit 1
           fi
 
-      - name: Verify web assets exist
+      - name: Verify native Android project structure
         run: |
           ROOT="${{ steps.locate.outputs.root }}"
-          if [ ! -f "$ROOT/app/src/main/assets/index.html" ]; then
-            echo "تحذير: ملف index.html غير موجود في $ROOT/app/src/main/assets/"
+          if [ ! -f "$ROOT/app/build.gradle.kts" ] && [ ! -f "$ROOT/app/build.gradle" ]; then
+            echo "خطأ: ملف app/build.gradle.kts غير موجود في $ROOT/app/"
+            exit 1
+          fi
+          if [ ! -f "$ROOT/app/src/main/AndroidManifest.xml" ]; then
+            echo "خطأ: ملف AndroidManifest.xml غير موجود في $ROOT/app/src/main/"
+            exit 1
+          fi
+          if [ ! -f "$ROOT/app/src/main/java/com/najmatyawmi/app/MainActivity.kt" ]; then
+            echo "خطأ: ملف MainActivity.kt غير موجود في مساره الصحيح"
             exit 1
           fi
 
       - name: Build Debug APK
         working-directory: ${{ steps.locate.outputs.root }}
         run: |
-          if [ -x "./gradlew" ]; then
+          if [ -f "./gradlew" ]; then
             chmod +x ./gradlew
             ./gradlew assembleDebug --no-daemon --stacktrace
           else
@@ -61,6 +69,6 @@ jobs:
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: nojoom-debug-apk
+          name: najmat-yawmi-debug-apk
           path: ${{ steps.locate.outputs.root }}/app/build/outputs/apk/debug/*.apk
           if-no-files-found: ignore
