@@ -8,7 +8,8 @@ import java.util.Date
 import java.util.Locale
 
 class LocalStore(context: Context) {
-    private val prefs = context.getSharedPreferences("najmat_yawmi_prefs_v2", Context.MODE_PRIVATE)
+
+    private val prefs = context.getSharedPreferences("najmat_yawmi_store", Context.MODE_PRIVATE)
 
     var parentPin: String
         get() = prefs.getString("parent_pin", "1234") ?: "1234"
@@ -18,73 +19,138 @@ class LocalStore(context: Context) {
         get() = prefs.getBoolean("voice_enabled", true)
         set(value) = prefs.edit().putBoolean("voice_enabled", value).apply()
 
-    var speechRate: Float
-        get() = prefs.getFloat("speech_rate", 1.0f)
-        set(value) = prefs.edit().putFloat("speech_rate", value).apply()
-
-    fun todayKey(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+    fun todayKey(): String {
+        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+        return sdf.format(Date())
+    }
 
     fun resetDailyIfNeeded() {
         val today = todayKey()
-        val lastDay = prefs.getString("last_active_day", null)
-        if (lastDay != null && lastDay != today) {
-            val reminders = getReminders().map { it.copy(completedToday = false) }
+        val last = prefs.getString("last_reset_date", "")
+        if (last != today) {
+            val reminders = getReminders()
+            reminders.forEach { it.completedToday = false }
             saveReminders(reminders)
-            val exercises = getExercises().map { it.copy(completedToday = false) }
+
+            val exercises = getExercises()
+            exercises.forEach { it.completedToday = false }
             saveExercises(exercises)
+
+            val profiles = getProfiles()
+            profiles.forEach { it.completedCount = 0 }
+            saveProfiles(profiles)
+
+            prefs.edit().putString("last_reset_date", today).apply()
         }
-        prefs.edit().putString("last_active_day", today).apply()
     }
 
     fun getProfiles(): MutableList<ChildProfile> {
-        val raw = prefs.getString("profiles", null) ?: return mutableListOf(
-            ChildProfile("c1", "بطلنا الأول", 75, 75, 3, 100),
-            ChildProfile("c2", "النجم الثاني", 50, 50, 2, 100)
-        )
-        val arr = JSONArray(raw)
+        val raw = prefs.getString("profiles", null)
         val list = mutableListOf<ChildProfile>()
-        for (i in 0 until arr.length()) {
-            val o = arr.getJSONObject(i)
-            list.add(ChildProfile(
-                o.getString("id"), o.getString("name"),
-                o.optInt("points", 0), o.optInt("weeklyPoints", 0),
-                o.optInt("completedCount", 0), o.optInt("dailyGoalPoints", 100)
-            ))
+        if (!raw.isNullOrBlank()) {
+            try {
+                val arr = JSONArray(raw)
+                for (i in 0 until arr.length()) {
+                    val o = arr.getJSONObject(i)
+                    list.add(
+                        ChildProfile(
+                            id = o.optString("id", "child_${i + 1}"),
+                            name = o.optString("name", "نجمة"),
+                            avatarEmoji = o.optString("avatarEmoji", "⭐"),
+                            points = o.optInt("points", 0),
+                            weeklyPoints = o.optInt("weeklyPoints", 0),
+                            completedCount = o.optInt("completedCount", 0),
+                            dailyGoal = o.optInt("dailyGoal", 5)
+                        )
+                    )
+                }
+            } catch (_: Exception) {
+            }
+        }
+        if (list.isEmpty()) {
+            list.add(
+                ChildProfile(
+                    id = "child_1",
+                    name = "نجمة",
+                    avatarEmoji = "⭐",
+                    points = 20,
+                    weeklyPoints = 20,
+                    completedCount = 0,
+                    dailyGoal = 5
+                )
+            )
+            saveProfiles(list)
         }
         return list
     }
 
     fun saveProfiles(list: List<ChildProfile>) {
         val arr = JSONArray()
-        list.forEach {
-            arr.put(JSONObject().apply {
-                put("id", it.id); put("name", it.name)
-                put("points", it.points); put("weeklyPoints", it.weeklyPoints)
-                put("completedCount", it.completedCount); put("dailyGoalPoints", it.dailyGoalPoints)
-            })
+        list.forEach { p ->
+            arr.put(
+                JSONObject().apply {
+                    put("id", p.id)
+                    put("name", p.name)
+                    put("avatarEmoji", p.avatarEmoji)
+                    put("points", p.points)
+                    put("weeklyPoints", p.weeklyPoints)
+                    put("completedCount", p.completedCount)
+                    put("dailyGoal", p.dailyGoal)
+                }
+            )
         }
         prefs.edit().putString("profiles", arr.toString()).apply()
     }
 
     fun getReminders(): MutableList<ReminderItem> {
-        val raw = prefs.getString("reminders", null) ?: return defaultReminders().also { saveReminders(it) }
-        val arr = JSONArray(raw)
+        val raw = prefs.getString("reminders", null)
         val list = mutableListOf<ReminderItem>()
-        for (i in 0 until arr.length()) {
-            val o = arr.getJSONObject(i)
-            val daysArr = o.optJSONArray("activeDays")
-            val days = mutableListOf<Int>()
-            if (daysArr != null) {
-                for (d in 0 until daysArr.length()) days.add(daysArr.getInt(d))
-            } else {
-                days.addAll(listOf(1, 2, 3, 4, 5, 6, 7))
+        if (!raw.isNullOrBlank()) {
+            try {
+                val arr = JSONArray(raw)
+                for (i in 0 until arr.length()) {
+                    val o = arr.getJSONObject(i)
+                    val daysArr = o.optJSONArray("activeDays")
+                    val days = mutableListOf<Int>()
+                    if (daysArr != null) {
+                        for (j in 0 until daysArr.length()) {
+                            days.add(daysArr.optInt(j, j + 1))
+                        }
+                    } else {
+                        days.addAll(listOf(1, 2, 3, 4, 5, 6, 7))
+                    }
+                    list.add(
+                        ReminderItem(
+                            id = o.optString("id", "rem_${i + 1}"),
+                            title = o.optString("title", "مهمة يومية"),
+                            category = o.optString("category", "عام"),
+                            timeHHMM = o.optString("timeHHMM", "12:00"),
+                            points = o.optInt("points", 10),
+                            iconEmoji = o.optString("iconEmoji", "⭐"),
+                            enabled = o.optBoolean("enabled", true),
+                            activeDays = days,
+                            completedToday = o.optBoolean("completedToday", false),
+                            customVoicePath = o.optString("customVoicePath", "").ifBlank { null },
+                            mediaUri = o.optString("mediaUri", "").ifBlank { null },
+                            mediaType = o.optString("mediaType", "").ifBlank { null }
+                        )
+                    )
+                }
+            } catch (_: Exception) {
             }
-            list.add(ReminderItem(
-                o.getString("id"), o.getString("title"), o.getString("category"),
-                o.getString("timeHHMM"), o.optBoolean("enabled", true),
-                days, o.optString("voiceMessage", ""), o.optInt("points", 15),
-                o.optBoolean("completedToday", false)
-            ))
+        }
+        if (list.isEmpty()) {
+            list.addAll(
+                listOf(
+                    ReminderItem("p_fajr", "الفجر", "صلاة", "05:00", 15, "🌅"),
+                    ReminderItem("p_dhuhr", "الظهر", "صلاة", "12:00", 15, "☀️"),
+                    ReminderItem("p_asr", "العصر", "صلاة", "15:15", 15, "🌤️"),
+                    ReminderItem("p_maghrib", "المغرب", "صلاة", "17:10", 15, "🌇"),
+                    ReminderItem("p_isha", "العشاء", "صلاة", "18:30", 15, "🌙"),
+                    ReminderItem("s_study", "مذاكرة اليوم", "مذاكرة", "16:30", 20, "📚")
+                )
+            )
+            saveReminders(list)
         }
         return list
     }
@@ -92,74 +158,82 @@ class LocalStore(context: Context) {
     fun saveReminders(list: List<ReminderItem>) {
         val arr = JSONArray()
         list.forEach { r ->
-            arr.put(JSONObject().apply {
-                put("id", r.id); put("title", r.title); put("category", r.category)
-                put("timeHHMM", r.timeHHMM); put("enabled", r.enabled)
-                put("activeDays", JSONArray(r.activeDays))
-                put("voiceMessage", r.voiceMessage); put("points", r.points)
-                put("completedToday", r.completedToday)
-            })
+            val daysArr = JSONArray()
+            r.activeDays.forEach { daysArr.put(it) }
+            arr.put(
+                JSONObject().apply {
+                    put("id", r.id)
+                    put("title", r.title)
+                    put("category", r.category)
+                    put("timeHHMM", r.timeHHMM)
+                    put("points", r.points)
+                    put("iconEmoji", r.iconEmoji)
+                    put("enabled", r.enabled)
+                    put("activeDays", daysArr)
+                    put("completedToday", r.completedToday)
+                    put("customVoicePath", r.customVoicePath ?: "")
+                    put("mediaUri", r.mediaUri ?: "")
+                    put("mediaType", r.mediaType ?: "")
+                }
+            )
         }
         prefs.edit().putString("reminders", arr.toString()).apply()
     }
 
-    fun getExceptions(): MutableList<ScheduleException> {
-        val raw = prefs.getString("exceptions", "[]") ?: "[]"
-        val arr = JSONArray(raw)
-        val list = mutableListOf<ScheduleException>()
-        for (i in 0 until arr.length()) {
-            val o = arr.getJSONObject(i)
-            val catsArr = o.optJSONArray("pausedCategories")
-            val cats = mutableListOf<String>()
-            if (catsArr != null) {
-                for (c in 0 until catsArr.length()) cats.add(catsArr.getString(c))
-            }
-            list.add(ScheduleException(
-                o.getString("id"), o.getString("dateYYYYMMDD"),
-                o.optBoolean("pauseAll", true), cats, o.optString("note", "")
-            ))
-        }
-        return list
-    }
-
-    fun saveExceptions(list: List<ScheduleException>) {
-        val arr = JSONArray()
-        list.forEach { e ->
-            arr.put(JSONObject().apply {
-                put("id", e.id); put("dateYYYYMMDD", e.dateYYYYMMDD)
-                put("pauseAll", e.pauseAll); put("pausedCategories", JSONArray(e.pausedCategories))
-                put("note", e.note)
-            })
-        }
-        prefs.edit().putString("exceptions", arr.toString()).apply()
-    }
-
-    fun isReminderPausedToday(category: String): Boolean {
-        val today = todayKey()
-        return getExceptions().any { ex ->
-            ex.dateYYYYMMDD == today && (ex.pauseAll || ex.pausedCategories.contains(category))
-        }
-    }
-
     fun getExercises(): MutableList<ExerciseItem> {
-        val raw = prefs.getString("exercises", null) ?: return defaultExercises().also { saveExercises(it) }
-        val arr = JSONArray(raw)
+        val raw = prefs.getString("exercises", null)
         val list = mutableListOf<ExerciseItem>()
-        for (i in 0 until arr.length()) {
-            val o = arr.getJSONObject(i)
-            val daysArr = o.optJSONArray("activeDays")
-            val days = mutableListOf<Int>()
-            if (daysArr != null) {
-                for (d in 0 until daysArr.length()) days.add(daysArr.getInt(d))
-            } else {
-                days.addAll(listOf(1, 2, 3, 4, 5, 6, 7))
+        if (!raw.isNullOrBlank()) {
+            try {
+                val arr = JSONArray(raw)
+                for (i in 0 until arr.length()) {
+                    val o = arr.getJSONObject(i)
+                    val daysArr = o.optJSONArray("activeDays")
+                    val days = mutableListOf<Int>()
+                    if (daysArr != null) {
+                        for (j in 0 until daysArr.length()) {
+                            days.add(daysArr.optInt(j, j + 1))
+                        }
+                    } else {
+                        days.addAll(listOf(1, 2, 3, 4, 5, 6, 7))
+                    }
+                    list.add(
+                        ExerciseItem(
+                            id = o.optString("id", "ex_${i + 1}"),
+                            name = o.optString("name", "تمرين منزلي"),
+                            category = o.optString("category", "حركة"),
+                            instructions = o.optString("instructions", "نفّذ التمرين بلطف وأمان."),
+                            durationMinutes = o.optInt("durationMinutes", 5),
+                            points = o.optInt("points", 15),
+                            iconEmoji = o.optString("iconEmoji", "🤸"),
+                            reminderTime = o.optString("reminderTime", "18:30"),
+                            activeDays = days,
+                            isPrivate = o.optBoolean("isPrivate", false),
+                            completedToday = o.optBoolean("completedToday", false),
+                            customVoicePath = o.optString("customVoicePath", "").ifBlank { null },
+                            mediaUri = o.optString("mediaUri", "").ifBlank { null },
+                            mediaType = o.optString("mediaType", "").ifBlank { null }
+                        )
+                    )
+                }
+            } catch (_: Exception) {
             }
-            list.add(ExerciseItem(
-                o.getString("id"), o.getString("name"), o.getString("category"),
-                o.getString("instructions"), o.optInt("durationMinutes", 10),
-                o.optString("reminderTime", "18:30"), days, o.optBoolean("isPrivate", true),
-                o.optInt("points", 25), o.optBoolean("completedToday", false)
-            ))
+        }
+        if (list.isEmpty()) {
+            list.add(
+                ExerciseItem(
+                    id = "ex_stretch_1",
+                    name = "إطالة خفيفة للظهر والكتفين",
+                    category = "مرونة",
+                    instructions = "قف باستقامة وخذ نفساً عميقاً مع رفع الذراعين للأعلى لمدة 10 ثوانٍ.",
+                    durationMinutes = 5,
+                    points = 15,
+                    iconEmoji = "🤸",
+                    reminderTime = "18:30",
+                    isPrivate = false
+                )
+            )
+            saveExercises(list)
         }
         return list
     }
@@ -167,96 +241,148 @@ class LocalStore(context: Context) {
     fun saveExercises(list: List<ExerciseItem>) {
         val arr = JSONArray()
         list.forEach { ex ->
-            arr.put(JSONObject().apply {
-                put("id", ex.id); put("name", ex.name); put("category", ex.category)
-                put("instructions", ex.instructions); put("durationMinutes", ex.durationMinutes)
-                put("reminderTime", ex.reminderTime); put("activeDays", JSONArray(ex.activeDays))
-                put("isPrivate", ex.isPrivate); put("points", ex.points)
-                put("completedToday", ex.completedToday)
-            })
+            val daysArr = JSONArray()
+            ex.activeDays.forEach { daysArr.put(it) }
+            arr.put(
+                JSONObject().apply {
+                    put("id", ex.id)
+                    put("name", ex.name)
+                    put("category", ex.category)
+                    put("instructions", ex.instructions)
+                    put("durationMinutes", ex.durationMinutes)
+                    put("points", ex.points)
+                    put("iconEmoji", ex.iconEmoji)
+                    put("reminderTime", ex.reminderTime)
+                    put("activeDays", daysArr)
+                    put("isPrivate", ex.isPrivate)
+                    put("completedToday", ex.completedToday)
+                    put("customVoicePath", ex.customVoicePath ?: "")
+                    put("mediaUri", ex.mediaUri ?: "")
+                    put("mediaType", ex.mediaType ?: "")
+                }
+            )
         }
         prefs.edit().putString("exercises", arr.toString()).apply()
     }
 
+    fun getExceptions(): MutableList<ScheduleException> {
+        val raw = prefs.getString("exceptions", null)
+        val list = mutableListOf<ScheduleException>()
+        if (!raw.isNullOrBlank()) {
+            try {
+                val arr = JSONArray(raw)
+                for (i in 0 until arr.length()) {
+                    val o = arr.getJSONObject(i)
+                    list.add(
+                        ScheduleException(
+                            id = o.optString("id", "exc_${i + 1}"),
+                            dateYYYYMMDD = o.optString("dateYYYYMMDD", todayKey()),
+                            pauseAll = o.optBoolean("pauseAll", true),
+                            note = o.optString("note", "")
+                        )
+                    )
+                }
+            } catch (_: Exception) {
+            }
+        }
+        return list
+    }
+
+    fun saveExceptions(list: List<ScheduleException>) {
+        val arr = JSONArray()
+        list.forEach { e ->
+            arr.put(
+                JSONObject().apply {
+                    put("id", e.id)
+                    put("dateYYYYMMDD", e.dateYYYYMMDD)
+                    put("pauseAll", e.pauseAll)
+                    put("note", e.note)
+                }
+            )
+        }
+        prefs.edit().putString("exceptions", arr.toString()).apply()
+    }
+
+    fun isReminderPausedToday(category: String): Boolean {
+        val today = todayKey()
+        return getExceptions().any { it.dateYYYYMMDD == today && it.pauseAll }
+    }
+
     fun getAchievements(): MutableList<AchievementRecord> {
-        val raw = prefs.getString("achievements", "[]") ?: "[]"
-        val arr = JSONArray(raw)
+        val raw = prefs.getString("achievements", null)
         val list = mutableListOf<AchievementRecord>()
-        for (i in 0 until arr.length()) {
-            val o = arr.getJSONObject(i)
-            list.add(AchievementRecord(
-                o.getString("id"), o.getString("title"),
-                o.optInt("pointsAwarded", 0), o.optString("dateLabel", "")
-            ))
+        if (!raw.isNullOrBlank()) {
+            try {
+                val arr = JSONArray(raw)
+                for (i in 0 until arr.length()) {
+                    val o = arr.getJSONObject(i)
+                    list.add(
+                        AchievementRecord(
+                            id = o.optString("id", "ach_${i + 1}"),
+                            title = o.optString("title", "إنجاز"),
+                            pointsAwarded = o.optInt("pointsAwarded", 0),
+                            dateLabel = o.optString("dateLabel", todayKey())
+                        )
+                    )
+                }
+            } catch (_: Exception) {
+            }
         }
         return list
     }
 
     fun addAchievement(title: String, pointsAwarded: Int) {
         val list = getAchievements()
-        list.add(0, AchievementRecord(
-            id = "ach_${System.currentTimeMillis()}",
-            title = title,
-            pointsAwarded = pointsAwarded,
-            dateLabel = todayKey()
-        ))
-        val trimmed = list.take(50)
+        list.add(
+            0,
+            AchievementRecord(
+                id = "ach_${System.currentTimeMillis()}",
+                title = title,
+                pointsAwarded = pointsAwarded,
+                dateLabel = todayKey()
+            )
+        )
         val arr = JSONArray()
-        trimmed.forEach { a ->
-            arr.put(JSONObject().apply {
-                put("id", a.id); put("title", a.title)
-                put("pointsAwarded", a.pointsAwarded); put("dateLabel", a.dateLabel)
-            })
+        list.take(50).forEach { a ->
+            arr.put(
+                JSONObject().apply {
+                    put("id", a.id)
+                    put("title", a.title)
+                    put("pointsAwarded", a.pointsAwarded)
+                    put("dateLabel", a.dateLabel)
+                }
+            )
         }
         prefs.edit().putString("achievements", arr.toString()).apply()
     }
 
     fun exportBackupJson(): String {
-        return JSONObject().apply {
-            put("parentPin", parentPin)
-            put("voiceEnabled", voiceEnabled)
-            put("speechRate", speechRate)
-            put("profiles", prefs.getString("profiles", "[]"))
-            put("reminders", prefs.getString("reminders", "[]"))
-            put("exercises", prefs.getString("exercises", "[]"))
-            put("exceptions", prefs.getString("exceptions", "[]"))
-            put("achievements", prefs.getString("achievements", "[]"))
-        }.toString(2)
+        val root = JSONObject()
+        root.put("parentPin", parentPin)
+        root.put("voiceEnabled", voiceEnabled)
+        root.put("profiles", prefs.getString("profiles", "[]"))
+        root.put("reminders", prefs.getString("reminders", "[]"))
+        root.put("exercises", prefs.getString("exercises", "[]"))
+        root.put("exceptions", prefs.getString("exceptions", "[]"))
+        root.put("achievements", prefs.getString("achievements", "[]"))
+        return root.toString(2)
     }
 
-    fun importBackupJson(jsonText: String): Boolean {
+    fun importBackupJson(json: String): Boolean {
         return try {
-            val obj = JSONObject(jsonText)
-            parentPin = obj.optString("parentPin", parentPin)
-            voiceEnabled = obj.optBoolean("voiceEnabled", voiceEnabled)
-            speechRate = obj.optDouble("speechRate", speechRate.toDouble()).toFloat()
-            prefs.edit()
-                .putString("profiles", obj.optString("profiles", prefs.getString("profiles", "[]")))
-                .putString("reminders", obj.optString("reminders", prefs.getString("reminders", "[]")))
-                .putString("exercises", obj.optString("exercises", prefs.getString("exercises", "[]")))
-                .putString("exceptions", obj.optString("exceptions", "[]"))
-                .putString("achievements", obj.optString("achievements", "[]"))
-                .apply()
+            val root = JSONObject(json)
+            val ed = prefs.edit()
+            if (root.has("parentPin")) ed.putString("parent_pin", root.optString("parentPin", "1234"))
+            if (root.has("voiceEnabled")) ed.putBoolean("voice_enabled", root.optBoolean("voiceEnabled", true))
+            if (root.has("profiles")) ed.putString("profiles", root.optString("profiles", "[]"))
+            if (root.has("reminders")) ed.putString("reminders", root.optString("reminders", "[]"))
+            if (root.has("exercises")) ed.putString("exercises", root.optString("exercises", "[]"))
+            if (root.has("exceptions")) ed.putString("exceptions", root.optString("exceptions", "[]"))
+            if (root.has("achievements")) ed.putString("achievements", root.optString("achievements", "[]"))
+            ed.apply()
             true
         } catch (_: Exception) {
             false
         }
     }
-
-    private fun defaultReminders() = mutableListOf(
-        ReminderItem("p_fajr", "صلاة الفجر", "prayer", "05:00", true, listOf(1,2,3,4,5,6,7), "متنساش تصلي الفجر يا بطل!", 20),
-        ReminderItem("p_dhuhr", "صلاة الظهر", "prayer", "12:15", true, listOf(1,2,3,4,5,6,7), "حان وقت صلاة الظهر!", 20),
-        ReminderItem("p_asr", "صلاة العصر", "prayer", "15:15", true, listOf(1,2,3,4,5,6,7), "يلا نصلي العصر يا نجم!", 20),
-        ReminderItem("p_maghrib", "صلاة المغرب", "prayer", "17:30", true, listOf(1,2,3,4,5,6,7), "متنساش تصلي المغرب!", 20),
-        ReminderItem("p_isha", "صلاة العشاء", "prayer", "18:50", true, listOf(1,2,3,4,5,6,7), "وقت صلاة العشاء يا بطل!", 20),
-        ReminderItem("s_morning", "المذاكرة الصباحية", "study", "09:00", true, listOf(1,2,3,4,5,6,7), "يلا يا بطل، وقت المذاكرة!", 30),
-        ReminderItem("s_evening", "المذاكرة المسائية", "study", "19:30", true, listOf(1,2,3,4,5,6,7), "يلا نراجع دروسنا شوية!", 30),
-        ReminderItem("e_maghrib", "تمارين بعد المغرب", "exercise", "18:00", true, listOf(1,2,3,4,5,6,7), "يلا نعمل شوية تمارين!", 25),
-        ReminderItem("e_night", "تمارين 9:30 مساءً", "exercise", "21:30", false, listOf(1,2,3,4,5,6,7), "تذكير بتمارين بالليل الخفيفة!", 25)
-    )
-
-    private fun defaultExercises() = mutableListOf(
-        ExerciseItem("ex1", "تمدد خفيف للظهر والكتفين", "تمارين إطالة", "قف باستقامة وارفع يديك للأعلى 10 ثوانٍ ثم استرخِ، كرر 5 مرات.", 10, "18:00", listOf(1,2,3,4,5,6,7), true, 25),
-        ExerciseItem("ex2", "الوقوف على قدم واحدة", "تمارين توازن", "قف بجانب الكرسي وارفع قدمًا واحدة 10 ثوانٍ لكل جانب.", 8, "18:15", listOf(1,2,3,4,5,6,7), false, 25)
-    )
 }
