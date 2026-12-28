@@ -1,9 +1,12 @@
-name: Build NajmatYawmi APK
+name: Build nojoom APK
 
 on:
   push:
     branches: [ main, master ]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -17,8 +20,9 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          cache: gradle
 
-      - name: Setup Gradle (skip wrapper validation)
+      - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.7"
@@ -32,16 +36,32 @@ jobs:
           elif [ -f "NajmatYawmiAndroid/settings.gradle.kts" ]; then
             echo "root=NajmatYawmiAndroid" >> "$GITHUB_OUTPUT"
           else
-            echo "لم يتم العثور على settings.gradle.kts"
+            echo "لم يتم العثور على settings.gradle.kts أو settings.gradle"
+            exit 1
+          fi
+
+      - name: Verify web assets exist
+        run: |
+          ROOT="${{ steps.locate.outputs.root }}"
+          if [ ! -f "$ROOT/app/src/main/assets/index.html" ]; then
+            echo "تحذير: ملف index.html غير موجود في $ROOT/app/src/main/assets/"
             exit 1
           fi
 
       - name: Build Debug APK
         working-directory: ${{ steps.locate.outputs.root }}
-        run: gradle assembleDebug --no-daemon
+        run: |
+          if [ -x "./gradlew" ]; then
+            chmod +x ./gradlew
+            ./gradlew assembleDebug --no-daemon --stacktrace
+          else
+            gradle assembleDebug --no-daemon --stacktrace
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: NajmatYawmi-debug-apk
+          name: nojoom-debug-apk
           path: ${{ steps.locate.outputs.root }}/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: ignore
