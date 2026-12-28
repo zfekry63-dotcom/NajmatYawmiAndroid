@@ -400,4 +400,202 @@ class MainActivity : AppCompatActivity() {
         })
         vBox.addView(Switch(this).apply {
             isChecked = store.voiceEnabled
-            setOnCheckedChangeListener { _, checked -> store.voiceEnabled = checked
+            setOnCheckedChangeListener { _, checked -> store.voiceEnabled = checked }
+        })
+        vCard.addView(vBox)
+        container.addView(vCard)
+
+        container.addView(Button(this).apply {
+            text = "+ إضافة تمرين جديد (خاص / عام)"
+            setBackgroundColor(primaryGreen)
+            setTextColor(Color.WHITE)
+            setOnClickListener { showAddExerciseDialog() }
+        })
+
+        container.addView(Button(this).apply {
+            text = "+ إضافة استثناء لتاريخ محدد"
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = 12 }
+            setBackgroundColor(darkTeal)
+            setTextColor(Color.WHITE)
+            setOnClickListener { showAddExceptionDialog() }
+        })
+
+        container.addView(Button(this).apply {
+            text = "نسخ احتياطي / استعادة JSON"
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = 12 }
+            setBackgroundColor(gold)
+            setTextColor(darkTeal)
+            setOnClickListener { showBackupDialog() }
+        })
+
+        container.addView(TextView(this).apply {
+            text = "إدارة التذكيرات والأوقات"
+            textSize = 16f
+            setTextColor(darkTeal)
+            setTypeface(null, Typeface.BOLD)
+            setPadding(0, 22, 0, 10)
+        })
+
+        val reminders = store.getReminders()
+        reminders.forEach { r ->
+            val c = card().apply { setPadding(22, 18, 22, 18) }
+            val topRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            topRow.addView(TextView(this).apply {
+                text = "${r.title} (${r.timeHHMM})"
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                textSize = 15f
+                setTextColor(darkTeal)
+                setTypeface(null, Typeface.BOLD)
+            })
+            topRow.addView(Switch(this).apply {
+                isChecked = r.enabled
+                setOnCheckedChangeListener { _, checked ->
+                    r.enabled = checked
+                    store.saveReminders(reminders)
+                    ReminderScheduler.scheduleAll(this@MainActivity)
+                }
+            })
+            c.addView(topRow)
+
+            c.addView(Button(this).apply {
+                text = "تعديل الوقت"
+                setOnClickListener { showEditTimeDialog(r, reminders) }
+            })
+            container.addView(c)
+        }
+    }
+
+    private fun showEditTimeDialog(r: ReminderItem, list: MutableList<ReminderItem>) {
+        val et = EditText(this).apply {
+            setText(r.timeHHMM)
+            hint = "HH:MM"
+        }
+        AlertDialog.Builder(this)
+            .setTitle("تعديل وقت ${r.title}")
+            .setView(et)
+            .setPositiveButton("حفظ") { _, _ ->
+                r.timeHHMM = et.text.toString().trim()
+                store.saveReminders(list)
+                ReminderScheduler.scheduleAll(this)
+                renderTab()
+            }
+            .setNegativeButton("إلغاء", null)
+            .show()
+    }
+
+    private fun showAddExerciseDialog() {
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(36, 20, 36, 10)
+        }
+        val nameEt = EditText(this).apply { hint = "اسم التمرين" }
+        val catEt = EditText(this).apply { hint = "الفئة (توازن / إطالة / مرونة)" }
+        val instEt = EditText(this).apply { hint = "خطوات التمرين" }
+        val timeEt = EditText(this).apply {
+            setText("18:30")
+            hint = "HH:MM"
+        }
+        val privCb = CheckBox(this).apply {
+            text = "تمرين خاص"
+            isChecked = true
+        }
+        layout.addView(nameEt)
+        layout.addView(catEt)
+        layout.addView(instEt)
+        layout.addView(timeEt)
+        layout.addView(privCb)
+
+        AlertDialog.Builder(this)
+            .setTitle("إضافة تمرين")
+            .setView(layout)
+            .setPositiveButton("حفظ") { _, _ ->
+                val list = store.getExercises()
+                list.add(
+                    ExerciseItem(
+                        id = "ex_${System.currentTimeMillis()}",
+                        name = nameEt.text.toString().ifBlank { "تمرين منزلي" },
+                        category = catEt.text.toString().ifBlank { "تمارين منزلية" },
+                        instructions = instEt.text.toString().ifBlank { "نفذ التمرين بأمان." },
+                        reminderTime = timeEt.text.toString().ifBlank { "18:30" },
+                        isPrivate = privCb.isChecked
+                    )
+                )
+                store.saveExercises(list)
+                Toast.makeText(this, "تم حفظ التمرين", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("إلغاء", null)
+            .show()
+    }
+
+    private fun showAddExceptionDialog() {
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(36, 20, 36, 10)
+        }
+        val dateEt = EditText(this).apply {
+            setText(store.todayKey())
+            hint = "YYYY-MM-DD"
+        }
+        val noteEt = EditText(this).apply { hint = "السبب (مثال: يوم درس)" }
+        val pauseAllCb = CheckBox(this).apply {
+            text = "إيقاف كل التذكيرات في هذا اليوم"
+            isChecked = true
+        }
+        layout.addView(dateEt)
+        layout.addView(noteEt)
+        layout.addView(pauseAllCb)
+
+        AlertDialog.Builder(this)
+            .setTitle("إضافة استثناء")
+            .setView(layout)
+            .setPositiveButton("حفظ") { _, _ ->
+                val list = store.getExceptions()
+                list.add(
+                    ScheduleException(
+                        id = "exc_${System.currentTimeMillis()}",
+                        dateYYYYMMDD = dateEt.text.toString().trim(),
+                        pauseAll = pauseAllCb.isChecked,
+                        note = noteEt.text.toString().trim()
+                    )
+                )
+                store.saveExceptions(list)
+                ReminderScheduler.scheduleAll(this)
+                Toast.makeText(this, "تم حفظ الاستثناء", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("إلغاء", null)
+            .show()
+    }
+
+    private fun showBackupDialog() {
+        val et = EditText(this).apply {
+            setText(store.exportBackupJson())
+            minLines = 6
+        }
+        AlertDialog.Builder(this)
+            .setTitle("نسخ احتياطي / استعادة")
+            .setView(et)
+            .setPositiveButton("استعادة النص") { _, _ ->
+                val ok = store.importBackupJson(et.text.toString())
+                Toast.makeText(this, if (ok) "تمت الاستعادة" else "JSON غير صالح", Toast.LENGTH_SHORT).show()
+                ReminderScheduler.scheduleAll(this)
+                renderTab()
+            }
+            .setNegativeButton("إغلاق", null)
+            .show()
+    }
+
+    override fun onDestroy() {
+        try {
+            tts?.shutdown()
+        } catch (_: Exception) {
+        }
+        super.onDestroy()
+    }
+}
